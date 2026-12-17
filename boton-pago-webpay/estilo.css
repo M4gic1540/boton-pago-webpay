@@ -1,0 +1,6 @@
+.bpw{max-width:26rem}
+.bpw label{display:block;margin:0 0 1rem}
+.bpw input:not([type=hidden]){display:block;width:100%;box-sizing:border-box;padding:.6rem;font:inherit;border:1px solid #888;border-radius:4px}
+.bpw button{width:100%;cursor:pointer}
+.bpw-prueba{padding:.5rem .75rem;background:#fff4ce;color:#5c4400}
+.bpw .bpw-dolar{font-size:.875em}

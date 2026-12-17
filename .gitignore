@@ -1,0 +1,6 @@
+dist/
+.env
+*.log
+.DS_Store
+wp-config.php
+__pycache__/
