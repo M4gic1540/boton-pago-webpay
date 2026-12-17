@@ -1,26 +1,14 @@
-"""Pruebas contra un WordPress real con Transbank y la CMF simulados. Se ejecuta con tests/correr.sh"""
+"""Cobro en CLP y en USD: flujo normal, rechazos, concurrencia y conversión."""
 import datetime
 import json
-import os
 import re
+from concurrent.futures import ThreadPoolExecutor
 import subprocess
-import sys
 
 import requests
-from concurrent.futures import ThreadPoolExecutor
-B="http://localhost:8080"; D=os.environ["BPW_TMP"]+"/"
-MYSQL=["mysql","-h",os.environ["DB_HOST"],"-u",os.environ["DB_USER"],"-p"+os.environ["DB_PASS"],os.environ["DB_NAME"]]
-fallas=[]
-def modo(m): open(D+"modo","w").write(m)
-def rd(f): return open(D+f).read().splitlines() if os.path.exists(D+f) else []
-def nuevo(**k):
-    r=requests.post(B+"/pago-webpay/iniciar/",data={"bpw_producto":"inscripcion","bpw_nombre":"Ana <b>O'Higgins</b>","bpw_email":"ana@example.com",**k}); return r
-def tok(**k): return re.search(r'token_ws" value="(\w+)',nuevo(**k).text)[1]
-R=B+"/pago-webpay/retorno/"
-def ok(n,c):
-    print("OK   " if c else "FALLA",n)
-    if not c: fallas.append(n)
-def has(r,t): return r.status_code==200 and t in r.text
+
+from comun import *
+
 modo("ok"); m0=len(rd("mail.log")); t=tok(monto=1,precio=1)
 r=requests.get(R,params={"token_ws":t}); ok("aprobado",has(r,"Pago aprobado") and "1213" in r.text); ok("precio servidor","$10.000" in r.text)
 ok("resultado sin cache","no-cache" in r.headers.get("cache-control",""))
@@ -34,7 +22,6 @@ t=tok(); o=json.load(open(D+"tx/"+t))["buy_order"]; ok("expirado",has(requests.g
 modo("rechazo"); ok("rechazado",has(requests.get(R,params={"token_ws":tok()}),"rechazado"))
 modo("monto"); ok("monto distinto",has(requests.get(R,params={"token_ws":tok()}),"verificando"))
 modo("timeout"); m0=len(rd("mail.log")); r=requests.get(R,params={"token_ws":tok()}); ok("timeout->verificando",has(r,"verificando"))
-def wp(*a): return subprocess.run(["php",D+"wp.phar","--allow-root","--path="+D+"site",*a],capture_output=True,text=True).stdout
 modo("ok"); subprocess.run([*MYSQL,"-e","update wp_bpw_ordenes set creada=utc_timestamp()-interval 1 hour where estado='revision'"])
 wp("cron","event","run","bpw_reconciliar"); ok("reconciliado",has(requests.get(r.url),"Pago aprobado") and len(rd("mail.log"))-m0==2)
 modo("caido"); ok("transbank caido",nuevo().status_code==502); modo("ok")
@@ -42,8 +29,6 @@ ok("producto malo",nuevo(bpw_producto="x").status_code==400); ok("correo malo",n
 ok("token falso",has(requests.get(R,params={"token_ws":"x' or 1=1"}),"No encontramos")); ok("GET iniciar",requests.get(B+"/pago-webpay/iniciar/").url==B+"/")
 ok("pagina normal",requests.get(B+"/").status_code==200)
 
-def cmf(m): open(D+"cmf","w").write(m); wp("transient","delete","bpw_dolar_espera")
-def sql(q): return subprocess.run([*MYSQL,"-Ne",q],capture_output=True,text=True).stdout.strip()
 ok("migracion", "usd_centavos" in sql("show columns from wp_bpw_ordenes"))
 wp("option","update","bpw_productos","inscripcion | Inscripción general | 10000\ncongreso | Congreso | USD 99.50\nmalo | Malo | USD 1.2.3")
 wp("option","update","bpw_cmf_llave","k"); cmf("ok"); wp("option","delete","bpw_dolar")
@@ -62,4 +47,4 @@ wp("option","update","bpw_dolar_fijo","1000"); r=nuevo(bpw_producto="congreso",b
 ok("producto mal escrito",nuevo(bpw_producto="malo").status_code==400)
 sql("update wp_bpw_ordenes set creada='2020-01-01',estado='pendiente' order by id desc limit 1"); g=sum(l.startswith("GET") for l in rd("calls.log")); wp("cron","event","run","bpw_reconciliar"); wp("cron","event","run","bpw_reconciliar")
 ok("vieja a revision sin consultar",sql("select estado from wp_bpw_ordenes order by id desc limit 1")=="revision")
-sys.exit("%d pruebas fallaron"%len(fallas) if fallas else 0)
+terminar()
