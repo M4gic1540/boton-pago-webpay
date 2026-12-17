@@ -15,5 +15,5 @@
 ## Al cambiar código
 - SQL con `$wpdb->prepare()`, salidas con `esc_*`, páginas de administración con `manage_options`.
 - Compatible con PHP 7.4 y WordPress 6.2.
-- Agrega una prueba en `tests/pruebas.py` y corre `tests/correr.sh`.
+- Agrega una prueba en `tests/prueba_*.py` y corre `COBERTURA=1 tests/correr.sh`. No bajes el mínimo de cobertura para que pase.
 - Textos en español.
