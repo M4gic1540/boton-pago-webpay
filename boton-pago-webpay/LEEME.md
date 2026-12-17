@@ -12,7 +12,7 @@ Requiere WordPress 6.2+, PHP 7.4+ y enlaces permanentes activos. No necesita otr
 5. Prueba aprobar, rechazar y anular. Revisa Pagos Webpay > Pagos.
 
 ## Precio en USD, cobro en CLP
-1. Pide una clave en api.cmfchile.cl y guárdala en Ajustes > Clave de la CMF, o en `wp-config.php`:
+1. Pide una API Key en https://api.cmfchile.cl/api_cmf/contactanos.jsp y guárdala en Ajustes > Clave de la CMF, o en `wp-config.php`:
    define( 'BPW_CMF_LLAVE', 'tu_clave' );
 2. Escribe el precio en dólares: `congreso | Congreso internacional | USD 100`
 - Se usa el último dólar observado publicado. Si la CMF falla, se usa el último guardado, hasta 7 días. Después el botón se oculta.
