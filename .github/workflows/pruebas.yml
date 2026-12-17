@@ -23,6 +23,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
-        with: { php-version: '8.3', extensions: 'mysqli, curl, mbstring' }
+        with: { php-version: '8.3', extensions: 'mysqli, curl, mbstring', coverage: pcov }
       - run: pip install requests
-      - run: ./tests/correr.sh
+      - run: COBERTURA=1 COBERTURA_MIN=90 ./tests/correr.sh

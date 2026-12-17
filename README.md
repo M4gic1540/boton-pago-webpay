@@ -43,6 +43,10 @@ Con una base de datos vacía y exclusiva para pruebas:
 DB_HOST=127.0.0.1 DB_USER=wp DB_PASS=wp DB_NAME=bpw_pruebas ./tests/correr.sh
 ```
 
+Son 77 pruebas: `prueba_cobro.py`, `prueba_fallas.py` (producción, errores, instalación) y `prueba_admin.py`.
+
+Con `COBERTURA=1` y la extensión pcov se mide la cobertura de líneas. GitHub la mide en cada push y falla si baja del 90 %. Transbank y la CMF están simulados: la cobertura no reemplaza la prueba en integración real.
+
 ## Publicar una versión
 1. Cambia `Version:` en la cabecera del plugin y anota el cambio en `CHANGELOG.md`.
 2. Si cambias columnas, sube también `TABLA_VERSION`.
