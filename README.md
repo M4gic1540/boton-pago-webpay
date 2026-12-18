@@ -34,7 +34,6 @@ La llave que aparece en el código es la de integración que Transbank publica e
 | `boton-pago-webpay/` | El plugin, tal como se instala |
 | `tests/` | Pruebas contra un WordPress temporal, con Transbank y la CMF simulados |
 | `docs/` | Manual y capturas |
-| `AGENTS.md` | Reglas para trabajar el código con IA |
 
 ## Pruebas
 Con una base de datos vacía y exclusiva para pruebas:
